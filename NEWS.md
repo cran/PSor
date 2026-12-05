@@ -1,3 +1,7 @@
+# PSor 0.1.1
+
+- Compute CDR sandwich standard errors within PSor, removing the dependency on geex.
+
 # PSor 0.1.0
 
 ## CRAN resubmission

@@ -1264,15 +1264,6 @@ eq_qr10 <- function(data, models, scale){
 
 ######################## Miscellaneous utility functions ###########################
 
-#' Custom jacobian function for geex
-#' @param func A function to differentiate.
-#' @param x A vector of values at which to differentiate.
-#' @param ... Additional arguments passed to numDeriv::jacobian.
-#' @noRd
-custom_jacobian <- function(func, x, ...) {
-  numDeriv::jacobian(func, x, ...)
-}
-
 #' Generate stratified folds for cross-fitting
 #' @param df Data frame.
 #' @param n_group Number of folds.

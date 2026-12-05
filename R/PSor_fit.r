@@ -25,7 +25,6 @@
 #'
 #' @importFrom dplyr %>% rename select all_of
 #' @importFrom stats as.formula binomial coef family gaussian glm lm plogis predict qnorm update vcov
-#' @importFrom geex m_estimate setup_deriv_control grab_design_matrix grab_fixed_formula grab_psiFUN
 #' @importFrom SuperLearner SuperLearner
 #' @importFrom caret createFolds
 #' @importFrom numDeriv jacobian
@@ -192,58 +191,24 @@ PSor.fit <- function(out.formula, ps.formula, pro.formula,
     ### Sandwich variance estimator
     estimate.sand.se.11 <- function(data, pi_formula, p0_formula, p1_formula, m01_formula, m11_formula, roots) {
       models <- create_models.11(data, pi_formula, p0_formula, p1_formula, m01_formula, m11_formula)
-      m_estimate(
-        estFUN = eq_tr11,
-        data = data,
-        outer_args = list(models = models, scale = scale),
-        compute_roots = FALSE,
-        roots = roots,
-        deriv_control = setup_deriv_control(
-          FUN = custom_jacobian,
-          method = "simple"
-        )
-      )
+      cdr_covariance(eq_tr11, data, models, scale, roots)
     }
     estimate.sand.se.01 <- function(data, pi_formula, p0_formula, p1_formula, m00_formula, m11_formula, roots) {
       models <- create_models.01(data, pi_formula, p0_formula, p1_formula, m00_formula, m11_formula)
-      m_estimate(
-        estFUN = eq_tr01,
-        data = data,
-        outer_args = list(models = models, scale = scale),
-        compute_roots = FALSE,
-        roots = roots,
-        deriv_control = setup_deriv_control(
-          FUN = custom_jacobian,
-          method = "simple"
-        )
-      )
+      cdr_covariance(eq_tr01, data, models, scale, roots)
     }
     estimate.sand.se.00 <- function(data, pi_formula, p0_formula, p1_formula, m00_formula, m10_formula, roots) {
       models <- create_models.00(data, pi_formula, p0_formula, p1_formula, m00_formula, m10_formula)
-      m_estimate(
-        estFUN = eq_tr00,
-        data = data,
-        outer_args = list(models = models, scale = scale),
-        compute_roots = FALSE,
-        roots = roots,
-        deriv_control = setup_deriv_control(
-          FUN = custom_jacobian,
-          method = "simple"
-        )
-      )
+      cdr_covariance(eq_tr00, data, models, scale, roots)
     }
 
     ### Compute the standard error
-    estimate.11 <- estimate.sand.se.11(df, formula.all.11$pi, formula.all.11$p0, formula.all.11$p1,
+    cov_matrix.11 <- estimate.sand.se.11(df, formula.all.11$pi, formula.all.11$p0, formula.all.11$p1,
                                        formula.all.11$m01, formula.all.11$m11, root.est.11)
-    estimate.01 <- estimate.sand.se.01(df, formula.all.01$pi, formula.all.01$p0, formula.all.01$p1,
+    cov_matrix.01 <- estimate.sand.se.01(df, formula.all.01$pi, formula.all.01$p0, formula.all.01$p1,
                                        formula.all.01$m00, formula.all.01$m11, root.est.01)
-    estimate.00 <- estimate.sand.se.00(df, formula.all.00$pi, formula.all.00$p0, formula.all.00$p1,
+    cov_matrix.00 <- estimate.sand.se.00(df, formula.all.00$pi, formula.all.00$p0, formula.all.00$p1,
                                        formula.all.00$m00, formula.all.00$m10, root.est.00)
-
-    cov_matrix.11 <- estimate.11@vcov
-    cov_matrix.01 <- estimate.01@vcov
-    cov_matrix.00 <- estimate.00@vcov
 
     se.par.11 <- sqrt(cov_matrix.11[ncol(cov_matrix.11), ncol(cov_matrix.11)])
     se.par.01 <- sqrt(cov_matrix.01[ncol(cov_matrix.01), ncol(cov_matrix.01)])
@@ -292,75 +257,30 @@ PSor.fit <- function(out.formula, ps.formula, pro.formula,
     ### Sandwich variance estimates
     estimate.sand.se.11 <- function(data, pi_formula, p0_formula, p1_formula, m01_formula, m11_formula, roots) {
       models <- create_models.11(data, pi_formula, p0_formula, p1_formula, m01_formula, m11_formula)
-      m_estimate(
-        estFUN = eq_qr11,
-        data = data,
-        outer_args = list(models = models, scale = scale),
-        compute_roots = FALSE,
-        roots = roots,
-        deriv_control = setup_deriv_control(
-          FUN = custom_jacobian,
-          method = "simple"
-        )
-      )
+      cdr_covariance(eq_qr11, data, models, scale, roots)
     }
     estimate.sand.se.01 <- function(data, pi_formula, p0_formula, p1_formula, m00_formula, m11_formula, roots) {
       models <- create_models.01(data, pi_formula, p0_formula, p1_formula, m00_formula, m11_formula)
-      m_estimate(
-        estFUN = eq_qr01,
-        data = data,
-        outer_args = list(models = models, scale = scale),
-        compute_roots = FALSE,
-        roots = roots,
-        deriv_control = setup_deriv_control(
-          FUN = custom_jacobian,
-          method = "simple"
-        )
-      )
+      cdr_covariance(eq_qr01, data, models, scale, roots)
     }
     estimate.sand.se.00 <- function(data, pi_formula, p0_formula, p1_formula, m00_formula, m10_formula, roots) {
       models <- create_models.00(data, pi_formula, p0_formula, p1_formula, m00_formula, m10_formula)
-      m_estimate(
-        estFUN = eq_qr00,
-        data = data,
-        outer_args = list(models = models, scale = scale),
-        compute_roots = FALSE,
-        roots = roots,
-        deriv_control = setup_deriv_control(
-          FUN = custom_jacobian,
-          method = "simple"
-        )
-      )
+      cdr_covariance(eq_qr00, data, models, scale, roots)
     }
     estimate.sand.se.10 <- function(data, pi_formula, p0_formula, p1_formula, m01_formula, m10_formula, roots) {
       models <- create_models.10(data, pi_formula, p0_formula, p1_formula, m01_formula, m10_formula)
-      m_estimate(
-        estFUN = eq_qr10,
-        data = data,
-        outer_args = list(models = models, scale = scale),
-        compute_roots = FALSE,
-        roots = roots,
-        deriv_control = setup_deriv_control(
-          FUN = custom_jacobian,
-          method = "simple"
-        )
-      )
+      cdr_covariance(eq_qr10, data, models, scale, roots)
     }
 
     ### Compute the standard error
-    estimate.11 <- estimate.sand.se.11(df, formula.all.11$pi, formula.all.11$p0, formula.all.11$p1,
+    cov_matrix.11 <- estimate.sand.se.11(df, formula.all.11$pi, formula.all.11$p0, formula.all.11$p1,
                                        formula.all.11$m01, formula.all.11$m11, root.est.11)
-    estimate.01 <- estimate.sand.se.01(df, formula.all.01$pi, formula.all.01$p0, formula.all.01$p1,
+    cov_matrix.01 <- estimate.sand.se.01(df, formula.all.01$pi, formula.all.01$p0, formula.all.01$p1,
                                        formula.all.01$m00, formula.all.01$m11, root.est.01)
-    estimate.00 <- estimate.sand.se.00(df, formula.all.00$pi, formula.all.00$p0, formula.all.00$p1,
+    cov_matrix.00 <- estimate.sand.se.00(df, formula.all.00$pi, formula.all.00$p0, formula.all.00$p1,
                                        formula.all.00$m00, formula.all.00$m10, root.est.00)
-    estimate.10 <- estimate.sand.se.10(df, formula.all.10$pi, formula.all.10$p0, formula.all.10$p1,
+    cov_matrix.10 <- estimate.sand.se.10(df, formula.all.10$pi, formula.all.10$p0, formula.all.10$p1,
                                        formula.all.10$m01, formula.all.10$m10, root.est.10)
-
-    cov_matrix.11 <- estimate.11@vcov
-    cov_matrix.01 <- estimate.01@vcov
-    cov_matrix.00 <- estimate.00@vcov
-    cov_matrix.10 <- estimate.10@vcov
 
     se.par.11 <- sqrt(cov_matrix.11[ncol(cov_matrix.11), ncol(cov_matrix.11)])
     se.par.01 <- sqrt(cov_matrix.01[ncol(cov_matrix.01), ncol(cov_matrix.01)])
